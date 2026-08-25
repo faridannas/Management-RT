@@ -1,0 +1,26 @@
+# AI & Editor tools (jangan di-push)
+.agents/
+.claude/
+.claude-flow/
+.cursor/
+.swarm/
+graphify-out/
+CLAUDE.md
+.mcp.json
+skills-lock.json
+read-prd.mjs
+
+
+
+# Runtime
+ruvector.db
+
+# Dependencies & Build
+node_modules/
+vendor/
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local

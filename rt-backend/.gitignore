@@ -1,0 +1,38 @@
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.backup
+.env.production
+
+# IDE
+.idea
+.vscode
+.zed
+.nova
+.codex
+.cursor/
+.phpactor.json
+_ide_helper.php
+
+# Laravel
+/.phpunit.cache
+.phpunit.result.cache
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/storage/app/private/ktp/*
+!storage/app/private/.gitignore
+
+# Dependencies
+/node_modules
+/vendor
+
+# Homestead
+Homestead.json
+Homestead.yaml

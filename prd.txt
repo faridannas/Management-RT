@@ -1,0 +1,199 @@
+PRODUCT REQUIREMENT DOCUMENT (PRD)
+Sistem Informasi Administrasi RT & Pengelolaan Iuran Bulanan Perumahan Elite
+
+Metadatas Proyek:
+- Versi Dokumen: v1.0.0
+- Target Arsitektur: Decoupled (Laravel REST API + React SPA)
+- Backend Tech: Laravel 10/11, MySQL, PHP 8.2+
+- Frontend Tech: React.js (Vite), Tailwind CSS, Recharts
+- Aturan Lingkungan: Non-Docker Deployment (Native Service Setup)
+- Jumlah Properti: 20 Rumah (15 Penghuni Tetap, 5 Kontrak/Dinamis)
+
+====================================================================
+1. RINGKASAN EKSEKUTIF & LATAR BELAKANG
+====================================================================
+Pengelolaan administrasi keuangan dan pendataan warga di lingkungan perumahan elite memerlukan transparansi, keakuratan data, dan kemudahan pencatatan. Saat ini, Pengurus RT mengelola 20 unit rumah dengan rincian 15 rumah dihuni secara tetap dan 5 rumah berstatus dinamis (kontrak/kosong).
+
+Iuran rutin bulanan terdiri dari Biaya Satpam (Rp 100.000) dan Biaya Kebersihan (Rp 15.000). Permasalahan utama mencakup pembayaran fleksibel (misal: iuran kebersihan dibayar 1 tahun sekaligus, sedangkan iuran satpam bulanan), penagihan khusus rumah berpenghuni, serta pelaporan saldo sisa bulanan dan rincian pengeluaran rutin/insidental. Aplikasi ini dirancang sebagai solusi terintegrasi untuk menjawab seluruh kebutuhan operasional RT tersebut.
+
+====================================================================
+2. PERSYARATAN TEKNIS & BATASAN (TECHNICAL SCOPE)
+====================================================================
+- Backend: Laravel 10/11 RESTful API untuk mengelola logika bisnis, autentikasi (Sanctum), validasi request, pengelolaan file KTP, dan query laporan keuangan.
+- Frontend: React.js (Vite) Single Page Application (SPA) berbasis komponen modular, memanfaatkan Axios untuk HTTP client, React Router untuk navigasi, dan Recharts untuk Visualisasi Grafik.
+- Styling: Tailwind CSS untuk tampilan modern, responsif, dan clean.
+- Database: MySQL 8.0+ Relational Database untuk menjamin integritas data transaksi dan histori penghuni.
+- Aturan Mutlak (Kepatuhan Tanpa Docker): Seluruh proses instalasi dan runtime dijalankan langsung pada sistem operasi lokal (Windows/Linux/macOS) menggunakan Web Server (Nginx/Apache), PHP CLI/FPM, dan Native MySQL Service.
+
+====================================================================
+3. ARSITEKTUR DATA & MODEL RELASI (ERD)
+====================================================================
+Diagram Mermaid ERD:
+
+erDiagram
+    RESIDENTS ||--o{ OCCUPANCIES : occupies
+    HOUSES ||--o{ OCCUPANCIES : hosts
+    HOUSES ||--o{ PAYMENTS : billed_to
+    RESIDENTS ||--o{ PAYMENTS : paid_by
+    USERS ||--o{ EXPENSES : recorded_by
+
+    RESIDENTS {
+        bigint id PK
+        string full_name
+        string ktp_image_path
+        enum resident_type "tetap, kontrak"
+        string phone_number
+        boolean is_married
+        timestamps created_at_updated_at
+    }
+
+    HOUSES {
+        bigint id PK
+        string house_number
+        enum status "dihuni, tidak_dihuni"
+        timestamps created_at_updated_at
+    }
+
+    OCCUPANCIES {
+        bigint id PK
+        bigint house_id FK
+        bigint resident_id FK
+        date start_date
+        date end_date "nullable"
+        boolean is_active
+        timestamps created_at_updated_at
+    }
+
+    PAYMENTS {
+        bigint id PK
+        bigint house_id FK
+        bigint resident_id FK
+        enum fee_type "satpam, kebersihan"
+        decimal amount
+        date payment_date
+        integer period_month
+        integer period_year
+        enum status "lunas, belum_lunas"
+        text notes "nullable"
+        timestamps created_at_updated_at
+    }
+
+    EXPENSES {
+        bigint id PK
+        bigint user_id FK
+        string title
+        decimal amount
+        date expense_date
+        enum category "gaji_satpam, listrik_pos, perbaikan_jalan, perbaikan_selokan, lain_lain"
+        text description "nullable"
+        timestamps created_at_updated_at
+    }
+
+====================================================================
+4. SPESIFIKASI FITUR UTAMA & MODUL APLIKASI
+====================================================================
+
+4.1. Modul Pengelolaan Penghuni (Resident Management)
+- Nama Lengkap: String (max: 255), Wajib diisi.
+- Foto KTP: File Image (JPG/PNG/PDF, max 2MB). Disimpan di storage internal Laravel (`storage/app/ktp/`), path disimpan pada DB. Tersedia preview pada frontend.
+- Status Penghuni: Enum ('tetap', 'kontrak'). Menentukan aturan penagihan rutin bulanan.
+- Nomor Telepon: String (max: 20). Format nomor HP valid.
+- Status Pernikahan: Boolean / Enum ('menikah', 'belum_menikah').
+- Aksi (CRUD): REST API Endpoints untuk Tambah, Edit Data, List Warga, Detail Warga beserta foto KTP.
+
+4.2. Modul Pengelolaan Rumah & Histori (House Management)
+- Nomor Rumah: String (Unique, e.g. A-01, B-12). Total 20 unit rumah terdaftar.
+- Status Hunian: Enum ('dihuni', 'tidak_dihuni'). Terupdate otomatis ketika ada penetapan/pengakhiran penghuni.
+- Assign Penghuni: Relasi Penghuni ke Rumah. Memetakan penghuni aktif ke rumah dan mengubah status rumah menjadi 'dihuni'.
+- Histori Penghuni: Log Perubahan (Table: occupancies) untuk mencatat riwayat penghuni dari waktu ke waktu (tanggal mulai - tanggal selesai).
+- Histori Pembayaran Rumah: Log Transaksi Tagihan yang menampilkan daftar riwayat tagihan & pembayaran rumah beserta nama penghuni saat transaksi terjadi.
+
+4.3. Modul Pengelolaan Pembayaran & Pengeluaran (Finance Management)
+- Iuran Satpam: Rp 100.000 / bulan. Ditagih bulanan untuk 15 penghuni tetap dan rumah kontrak yang berpenghuni.
+- Iuran Kebersihan: Rp 15.000 / bulan. Dapat dibayar secara advance/sekaligus (12 bulan = Rp 180.000) atau bulanan. Sistem mengenerate record periode pembayaran otomatis.
+- Pengeluaran Rutin: Sesuai Input (e.g., Gaji Satpam, Listrik). Pencatatan pengeluaran operasional bulanan RT.
+- Pengeluaran Insidental: Sesuai Input (e.g., Perbaikan Jalan, Selokan). Pengeluaran non-rutin yang muncul pada periode tertentu.
+
+4.4. Modul Pelaporan & Laporan Keuangan (Dashboard & Reporting)
+- Report Summary & Grafik (1 Tahun): Visualisasi Bar/Line Chart menunjukkan Total Pemasukan, Total Pengeluaran, dan Saldo Kumulatif bulan demi bulan selama 12 bulan terakhir.
+- Report Detail Bulanan: Filter rentang bulan dan tahun untuk melihat breakdown detail setiap transaksi masuk (pemasukan per rumah) dan transaksi keluar (pengeluaran operasional).
+
+====================================================================
+5. RANCANGAN API ENDPOINT (BACKEND LARAVEL)
+====================================================================
+- GET /api/residents -> Mendapatkan daftar seluruh penghuni
+- POST /api/residents -> Menambah penghuni baru + upload foto KTP
+- GET / PUT /api/residents/{id} -> Melihat detail / memperbarui data penghuni
+- GET /api/houses -> Mendapatkan daftar 20 rumah beserta statusnya
+- POST /api/houses/{id}/occupy -> Menandai rumah dihuni & mengassign penghuni
+- POST /api/houses/{id}/vacate -> Mengubah status rumah menjadi tidak dihuni
+- GET /api/houses/{id}/history -> Melihat histori penghuni dan pembayaran rumah
+- POST /api/payments -> Mencatat transaksi iuran (Satpam / Kebersihan)
+- GET /api/expenses -> Mendapatkan daftar pengeluaran RT
+- POST /api/expenses -> Mencatat pengeluaran operasional baru
+- GET /api/reports/summary -> Mendapatkan data grafik pemasukan, pengeluaran, saldo (1 tahun)
+- GET /api/reports/monthly?month=X&year=Y -> Mendapatkan rincian transaksi bulanan
+
+====================================================================
+6. PANDUAN INSTALASI LENGKAP (NON-DOCKER SETUP)
+====================================================================
+
+Langkah 1: Persiapan Database MySQL
+CREATE DATABASE rt_elite_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'rt_user'@'localhost' IDENTIFIED BY 'password_rt_123';
+GRANT ALL PRIVILEGES ON rt_elite_db.* TO 'rt_user'@'localhost';
+FLUSH PRIVILEGES;
+
+Langkah 2: Instalasi Backend (Laravel API)
+# 1. Clone/Masuk folder backend
+cd rt-backend
+
+# 2. Install dependency PHP
+composer install
+
+# 3. Salin environment file
+cp .env.example .env
+
+# 4. Konfigurasi .env (Sesuaikan kredensial MySQL)
+# DB_CONNECTION=mysql
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=rt_elite_db
+# DB_USERNAME=rt_user
+# DB_PASSWORD=password_rt_123
+
+# 5. Generate Application Key
+php artisan key:generate
+
+# 6. Jalankan Migrasi Database dan Seeder
+php artisan migrate --seed
+
+# 7. Create Symlink untuk Storage KTP
+php artisan storage:link
+
+# 8. Jalankan Local Development Server
+php artisan serve --port=8000
+
+Langkah 3: Instalasi Frontend (React.js SPA)
+# 1. Masuk folder frontend
+cd rt-frontend
+
+# 2. Install dependency Node.js
+npm install
+
+# 3. Buat file .env.local
+echo "VITE_API_BASE_URL=http://127.0.0.1:8000/api" > .env.local
+
+# 4. Jalankan Frontend Development Server
+npm run dev
+
+====================================================================
+7. RENCANA SCREENSHOT BUKTI HASIL PENGERJAAN APLIKASI
+====================================================================
+1. Kelola Penghuni: Form Tambah/Edit Warga (dengan upload foto KTP) dan Tabel Daftar Penghuni.
+2. Kelola Rumah: Daftar Grid/Tabel 20 Rumah dengan Badge Status (Dihuni / Tidak Dihuni) serta tombol Assign Penghuni.
+3. Histori Rumah: Halaman Detail Rumah menampilkan histori mantan penghuni dan tabel status tagihan pembayaran.
+4. Transaksi Iuran: Form Pembayaran Iuran (Pilihan Satpam 100k / Kebersihan 15k, opsi multi-bulan) dan Log Transaksi Masuk.
+5. Pencatatan Pengeluaran: Form Input Pengeluaran RT (Gaji Satpam, Token Listrik, Perbaikan Jalan) dan Daftar Pengeluaran.
+6. Dashboard & Report Grafik: Grafik Batang/Garis Recharts 1 Tahun (Pemasukan vs Pengeluaran), Card Total Saldo, dan Tabel Detail Bulanan.
+
