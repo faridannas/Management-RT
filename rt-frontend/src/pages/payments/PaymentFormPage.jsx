@@ -85,7 +85,7 @@ export default function PaymentFormPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden hover:shadow-lg transition-shadow">
         <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-6">
           
           <div className="w-full">

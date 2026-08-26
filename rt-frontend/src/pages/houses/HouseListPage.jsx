@@ -36,11 +36,11 @@ export default function HouseListPage() {
         </div>
         
         <div className="flex gap-4">
-          <div className="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div className="bg-white px-4 py-2 rounded-xl shadow-md border border-slate-200/80 flex items-center gap-3 hover:shadow-lg transition-shadow">
             <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
             <span className="text-sm font-medium text-slate-700">Dihuni: {occupiedCount}</span>
           </div>
-          <div className="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div className="bg-white px-4 py-2 rounded-xl shadow-md border border-slate-200/80 flex items-center gap-3 hover:shadow-lg transition-shadow">
             <div className="w-2 h-2 rounded-full bg-slate-300"></div>
             <span className="text-sm font-medium text-slate-700">Kosong: {vacantCount}</span>
           </div>
@@ -50,10 +50,10 @@ export default function HouseListPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
         {houses.map((house) => (
           <Link key={house.id} to={`/houses/${house.id}`} className="group block">
-            <div className={`bg-white rounded-2xl shadow-sm border overflow-hidden h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${
+            <div className={`bg-white rounded-2xl shadow-md border overflow-hidden h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-lg ${
               house.status === HOUSE_STATUSES.DIHUNI 
-                ? 'border-emerald-200/50 hover:border-emerald-300' 
-                : 'border-slate-200 hover:border-primary-300'
+                ? 'border-emerald-200/80 hover:border-emerald-300' 
+                : 'border-slate-200/80 hover:border-primary-300'
             }`}>
               <div className={`p-4 border-b flex justify-between items-center ${
                 house.status === HOUSE_STATUSES.DIHUNI ? 'bg-emerald-50/50 border-emerald-100' : 'bg-slate-50 border-slate-100'

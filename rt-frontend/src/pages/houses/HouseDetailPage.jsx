@@ -126,7 +126,7 @@ export default function HouseDetailPage() {
       </div>
 
       {isAssigning && !isOccupied && (
-        <div className="bg-primary-50 rounded-2xl p-6 border border-primary-100">
+        <div className="bg-primary-50 rounded-2xl p-6 border border-primary-200/80 shadow-md">
           <h3 className="font-semibold text-primary-900 mb-4">Tetapkan Penghuni Baru</h3>
           <form onSubmit={handleOccupy} className="flex flex-col sm:flex-row gap-4 items-end">
             <div className="w-full sm:w-1/2">
@@ -162,8 +162,8 @@ export default function HouseDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Histori Penghuni */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="p-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+        <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden hover:shadow-lg transition-shadow">
+          <div className="p-5 border-b border-slate-200/80 bg-slate-100/80 flex justify-between items-center">
             <h3 className="font-semibold text-slate-800 flex items-center gap-2">
               <Home size={18} className="text-slate-500" />
               Histori Penghuni
@@ -173,7 +173,7 @@ export default function HouseDetailPage() {
             {(!house.occupancies || house.occupancies.length === 0) ? (
               <div className="p-8 text-center text-slate-500">Belum ada histori penghuni</div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-200">
                 {house.occupancies.sort((a, b) => new Date(b.start_date) - new Date(a.start_date)).map((occ) => (
                   <li key={occ.id} className="p-4 hover:bg-slate-50/50 transition-colors flex items-start gap-4">
                     <div className={`mt-1 p-2 rounded-full ${occ.is_active ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
@@ -204,8 +204,8 @@ export default function HouseDetailPage() {
         </div>
 
         {/* Histori Pembayaran */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="p-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+        <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden hover:shadow-lg transition-shadow">
+          <div className="p-5 border-b border-slate-200/80 bg-slate-100/80 flex justify-between items-center">
             <h3 className="font-semibold text-slate-800 flex items-center gap-2">
               <FileText size={18} className="text-slate-500" />
               Histori Tagihan & Pembayaran
@@ -218,7 +218,7 @@ export default function HouseDetailPage() {
             {(!house.payments || house.payments.length === 0) ? (
               <div className="p-8 text-center text-slate-500">Belum ada transaksi pembayaran</div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-200">
                 {house.payments.sort((a, b) => new Date(b.payment_date) - new Date(a.payment_date)).map((payment) => (
                   <li key={payment.id} className="p-4 hover:bg-slate-50/50 transition-colors">
                     <div className="flex justify-between items-start mb-1">

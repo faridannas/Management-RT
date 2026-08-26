@@ -57,8 +57,8 @@ export default function ExpenseListPage() {
         </Link>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row justify-between gap-4">
+      <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden hover:shadow-lg transition-shadow">
+        <div className="p-4 border-b border-slate-200/80 bg-slate-50 flex flex-col sm:flex-row justify-between gap-4">
           <div className="relative max-w-md w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
             <Input 
@@ -72,7 +72,7 @@ export default function ExpenseListPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-medium">
+            <thead className="bg-slate-100/80 border-b border-slate-200/80 text-slate-600 font-medium">
               <tr>
                 <th className="px-6 py-4">Tanggal</th>
                 <th className="px-6 py-4">Judul Pengeluaran</th>
@@ -81,7 +81,7 @@ export default function ExpenseListPage() {
                 <th className="px-6 py-4 text-right">Nominal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan="5" className="px-6 py-8 text-center text-slate-500">

@@ -54,7 +54,7 @@ export default function ResidentDetailPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Kolom Info Kiri */}
         <div className="md:col-span-2 space-y-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden hover:shadow-lg transition-shadow">
             <div className="p-6 md:p-8 flex items-start gap-6">
               <div className="w-20 h-20 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0">
                 <User size={40} />
@@ -107,8 +107,8 @@ export default function ResidentDetailPage() {
           </div>
           
           {/* Card untuk melihat rumah yg dihuni (nanti disambung jika di-expand relasinya) */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-            <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+          <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 p-6 hover:shadow-lg transition-shadow">
+            <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2 mb-4 border-b border-slate-200/80 pb-3">
               <MapPin size={20} className="text-primary-500" />
               Informasi Hunian
             </h3>
@@ -120,8 +120,8 @@ export default function ResidentDetailPage() {
         
         {/* Kolom KTP Kanan */}
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="p-5 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
+          <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden hover:shadow-lg transition-shadow">
+            <div className="p-5 border-b border-slate-200/80 bg-slate-100/80 flex items-center gap-2">
               <Shield size={18} className="text-slate-400" />
               <h3 className="font-semibold text-slate-800">Dokumen KTP</h3>
             </div>
