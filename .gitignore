@@ -24,3 +24,6 @@ dist/
 .env
 .env.local
 .env.*.local
+
+.gitignore
+SCREENSHOT_GUIDE.md
